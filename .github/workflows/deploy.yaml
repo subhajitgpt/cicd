@@ -33,6 +33,13 @@ jobs:
 
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
+      - name: Ensure Artifact Registry repo exists
+        run: |
+          gcloud artifacts repositories describe my-app \
+            --location ${{ env.REGION }} --project ${{ env.PROJECT_ID }} >/dev/null 2>&1 \
+          || gcloud artifacts repositories create my-app \
+            --repository-format docker \
+            --location ${{ env.REGION }} --project ${{ env.PROJECT_ID }}
 
       - name: Configure Docker for Artifact Registry
         run: |
@@ -55,7 +62,7 @@ jobs:
             --region ${{ env.REGION }} \
             --allow-unauthenticated \
             --port 8000 \
-            --set-env-vars "GEMINI_API_KEY=${GEMINI_API_KEY},MODEL_NAME=${{ vars.MODEL_NAME }}" \
+            --set-env-vars "GEMINI_API_KEY=${GEMINI_API_KEY},MODEL_NAME=${{ secrets.MODEL_NAME }}" \
             --clear-secrets
 
       - name: Verify deployment
@@ -65,8 +72,8 @@ jobs:
             --region ${{ env.REGION }} \
             --format 'value(status.url)')
           echo "Service deployed to: $SERVICE_URL"
-          sleep 10
-          curl -f "$SERVICE_URL"
+          sleep 20
+          curl -f "$SERVICE_URL/docs"
 
 
           
