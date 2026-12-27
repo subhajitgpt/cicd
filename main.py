@@ -24,6 +24,10 @@ class SummaryRequest(BaseModel):
 class SummaryResponse(BaseModel):
     summary: str
 
+@app.get("/")
+def health():
+    return {"status": "ok"}
+
 @app.post("/summarize", response_model=SummaryResponse)
 def summarize(request: SummaryRequest):
     try:
